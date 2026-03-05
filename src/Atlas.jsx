@@ -105,7 +105,7 @@ function generateShareText(target, guesses, won, gameId) {
     return continentSquare + populationSquare + areaSquare + countrySquare;
   }).join('\n');
 
-  return `ATLAS #${gameId % 1000}\n${guessCount}/6\n\n${rows}\n\natlas.game`;
+  return `ATLAS #${gameId % 1000}\n${guessCount}/6\n\n🌍👤📐🚩\n${rows}\n\natlas.game`;
 }
 
 function Atlas() {
@@ -565,6 +565,9 @@ function Atlas() {
                   <div style={{ marginBottom: 6, fontSize: 12 }}>
                     {won ? guesses.length : 'X'}/6
                   </div>
+                  <div style={{ marginBottom: 4, fontSize: 13, letterSpacing: "0.05em" }}>
+                    🌍👤📐🚩
+                  </div>
                   {guesses.map((guessName, idx) => {
                     const data = COUNTRY_DATA[guessName];
                     const targetData = COUNTRY_DATA[activeTarget.name];
@@ -588,9 +591,9 @@ function Atlas() {
                   fontSize: 11,
                   color: "#8a9d82",
                   marginTop: 8,
-                  fontStyle: "italic",
+                  letterSpacing: "0.03em",
                 }}>
-                  Continent · Population · Area · Country
+                  🌍 Continent · 👤 Population · 📐 Area · 🚩 Country
                 </div>
             
                 <button
@@ -902,10 +905,10 @@ function Atlas() {
               <div style={{ fontSize: 13, color: "#e8dfd0", lineHeight: 1.6 }}>
                 <div style={{ marginBottom: 8 }}>Each guess shows 4 squares:</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, marginLeft: 8 }}>
-                  <div>🟩🟥 = Continent (correct/incorrect)</div>
-                  <div>🟩🟨🟥 = Population (exact/±10M/off)</div>
-                  <div>🟩🟨🟥 = Area (exact/±20%/off)</div>
-                  <div>🟩🟥 = Country (correct/incorrect)</div>
+                  <div>🌍 🟩🟥 — Continent (correct / wrong)</div>
+                  <div>👤 🟩🟨🟥 — Population (exact / ±10M / off)</div>
+                  <div>📐 🟩🟨🟥 — Area (exact / ±20% / off)</div>
+                  <div>🚩 🟩🟥 — Country (correct / wrong)</div>
                 </div>
               </div>
             </div>
