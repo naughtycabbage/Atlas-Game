@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/c/Users/PC1/Desktop/ATLAS/src/data/countries.js:*)",
+      "Bash(npm install)",
+      "Bash(npm run build)",
+      "Bash(git --version)",
+      "Bash(gh --version)",
+      "Bash(git config --global user.email)",
+      "Bash(git config --global user.name)",
+      "Bash(git config --global --list)",
+      "Bash(git config --global user.name \"Alexander Thorpe\")",
+      "Bash(git config --global user.email \"amt10200@gmail.com\")",
+      "Bash(git add .)",
+      "Bash(git commit -m \"Initial commit - Atlas daily country guessing game\")"
+    ]
+  }
+}
