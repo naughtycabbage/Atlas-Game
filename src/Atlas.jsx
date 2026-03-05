@@ -597,21 +597,6 @@ function Atlas() {
               {activeTarget.continent} · Pop. {formatPopulation(activeTarget.population)}
               {formatArea(COUNTRY_DATA[activeTarget.name]?.area) && ` · ${formatArea(COUNTRY_DATA[activeTarget.name]?.area)}`}
             </div>
-            <a
-              href={`https://en.wikipedia.org/wiki/${activeTarget.name.replace(/ /g, '_')}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-block",
-                marginTop: 8,
-                fontSize: 13,
-                color: "#b8965e",
-                textDecoration: "none",
-                borderBottom: "1px solid rgba(184,150,94,0.4)",
-              }}
-            >
-              Learn More →
-            </a>
             {won && !practiceMode && (
               <div style={{ fontSize: 13, color: "#b8965e", marginTop: 6 }}>
                 Solved in {guesses.length} {guesses.length === 1 ? "guess" : "guesses"}
@@ -717,6 +702,23 @@ function Atlas() {
                 New Practice Game 🔄
               </button>
             )}
+            <a
+              href={`https://en.wikipedia.org/wiki/${activeTarget.name.replace(/ /g, '_')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: "block",
+                marginTop: 14,
+                fontSize: 13,
+                color: "#b8965e",
+                textDecoration: "none",
+                borderBottom: "1px solid rgba(184,150,94,0.4)",
+                width: "fit-content",
+                margin: "14px auto 0",
+              }}
+            >
+              Learn More →
+            </a>
           </div>
         )}
 
