@@ -19,6 +19,20 @@ function formatPopulation(n) {
   return n.toString();
 }
 
+function formatArea(n) {
+  if (!n || n <= 0) return null;
+  if (n >= 1000000) return (n / 1000000).toFixed(1) + "M mi²";
+  if (n >= 1000) return Math.round(n / 1000) + "K mi²";
+  return Math.round(n) + " mi²";
+}
+
+function getAreaSquare(guessArea, targetArea) {
+  if (!guessArea || !targetArea || guessArea <= 0 || targetArea <= 0) return '🟥';
+  if (guessArea === targetArea) return '🟩';
+  const pctDiff = Math.abs(guessArea - targetArea) / targetArea;
+  return pctDiff <= 0.20 ? '🟨' : '🟥';
+}
+
 function getGameId(date) {
   return date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
 }
@@ -66,30 +80,31 @@ function saveStats(stats) {
 
 function generateShareText(target, guesses, won, gameId) {
   const guessCount = won ? guesses.length : 'X';
-  
+  const targetData = COUNTRY_DATA[target.name];
+
   const rows = guesses.map(guessName => {
     const data = COUNTRY_DATA[guessName];
-    
+
     // Square 1: Continent
     const continentSquare = data && data.continent === target.continent ? '🟩' : '🟥';
-    
+
     // Square 2: Population (within 10M tolerance)
     let populationSquare = '🟥';
     if (data) {
       const diff = Math.abs(data.population - target.population);
-      if (diff === 0) {
-        populationSquare = '🟩';
-      } else if (diff <= 10000000) {
-        populationSquare = '🟨';
-      }
+      if (diff === 0) populationSquare = '🟩';
+      else if (diff <= 10000000) populationSquare = '🟨';
     }
-    
-    // Square 3: Country
+
+    // Square 3: Area (within 20% tolerance)
+    const areaSquare = getAreaSquare(data?.area, targetData?.area);
+
+    // Square 4: Country
     const countrySquare = guessName.toLowerCase() === target.name.toLowerCase() ? '🟩' : '🟥';
-    
-    return continentSquare + populationSquare + countrySquare;
+
+    return continentSquare + populationSquare + areaSquare + countrySquare;
   }).join('\n');
-  
+
   return `ATLAS #${gameId % 1000}\n${guessCount}/6\n\n${rows}\n\natlas.game`;
 }
 
@@ -277,18 +292,26 @@ function Atlas() {
   }
 
   function getGuessData(guessName) {
-    if (!activeTarget) return { continentMatch: false, data: null, popHint: "unknown" };
+    if (!activeTarget) return { continentMatch: false, data: null, popHint: "unknown", areaHint: "unknown" };
     const data = COUNTRY_DATA[guessName];
+    const targetData = COUNTRY_DATA[activeTarget.name];
     const continentMatch = data && data.continent === activeTarget.continent;
-    let popHint = null;
+
+    let popHint = "unknown";
     if (data) {
       if (data.population < activeTarget.population) popHint = "higher";
       else if (data.population > activeTarget.population) popHint = "lower";
       else popHint = "same";
-    } else {
-      popHint = "unknown";
     }
-    return { continentMatch, data, popHint };
+
+    let areaHint = "unknown";
+    if (data && data.area > 0 && targetData && targetData.area > 0) {
+      if (data.area < targetData.area) areaHint = "larger";
+      else if (data.area > targetData.area) areaHint = "smaller";
+      else areaHint = "same";
+    }
+
+    return { continentMatch, data, popHint, areaHint };
   }
 
   if (!activeTarget) return null;
@@ -462,11 +485,11 @@ function Atlas() {
               {guesses
                 .filter(g => g.toLowerCase() !== activeTarget.name.toLowerCase())
                 .map((g, i) => {
-                  const { continentMatch, data, popHint } = getGuessData(g);
+                  const { continentMatch, data, popHint, areaHint } = getGuessData(g);
                   return (
                     <div key={i} style={{
                       display: "grid",
-                      gridTemplateColumns: "1fr auto auto",
+                      gridTemplateColumns: "1fr auto auto auto",
                       gap: 8, alignItems: "center",
                       background: "rgba(255,255,255,0.05)",
                       border: "1px solid rgba(255,255,255,0.12)",
@@ -490,10 +513,22 @@ function Atlas() {
                         color: "#c8b8a0",
                         whiteSpace: "nowrap",
                       }}>
-                        {popHint === "higher" && "↑ Population higher"}
-                        {popHint === "lower" && "↓ Population lower"}
-                        {popHint === "same" && "= Population same"}
-                        {popHint === "unknown" && "Population unknown"}
+                        {popHint === "higher" && "↑ Pop. higher"}
+                        {popHint === "lower" && "↓ Pop. lower"}
+                        {popHint === "same" && "= Pop. same"}
+                        {popHint === "unknown" && "Pop. unknown"}
+                      </div>
+                      <div style={{
+                        fontSize: 12, padding: "3px 10px", borderRadius: 20,
+                        background: "rgba(255,255,255,0.08)",
+                        border: "1px solid rgba(255,255,255,0.2)",
+                        color: "#c8b8a0",
+                        whiteSpace: "nowrap",
+                      }}>
+                        {areaHint === "larger" && "↑ Area larger"}
+                        {areaHint === "smaller" && "↓ Area smaller"}
+                        {areaHint === "same" && "= Area same"}
+                        {areaHint === "unknown" && "Area unknown"}
                       </div>
                     </div>
                   );
@@ -528,7 +563,8 @@ function Atlas() {
               {activeTarget.name}
             </div>
             <div style={{ fontSize: 13, color: "#b0c4a8" }}>
-              {activeTarget.continent} · Population {formatPopulation(activeTarget.population)}
+              {activeTarget.continent} · Pop. {formatPopulation(activeTarget.population)}
+              {formatArea(COUNTRY_DATA[activeTarget.name]?.area) && ` · ${formatArea(COUNTRY_DATA[activeTarget.name]?.area)}`}
             </div>
             {won && !practiceMode && (
               <div style={{ fontSize: 14, color: "#b8965e", marginTop: 12 }}>
@@ -558,6 +594,7 @@ function Atlas() {
                   </div>
                   {guesses.map((guessName, idx) => {
                     const data = COUNTRY_DATA[guessName];
+                    const targetData = COUNTRY_DATA[activeTarget.name];
                     const continentSquare = data && data.continent === activeTarget.continent ? '🟩' : '🟥';
                     let populationSquare = '🟥';
                     if (data) {
@@ -565,10 +602,11 @@ function Atlas() {
                       if (diff === 0) populationSquare = '🟩';
                       else if (diff <= 10000000) populationSquare = '🟨';
                     }
+                    const areaSquare = getAreaSquare(data?.area, targetData?.area);
                     const countrySquare = guessName.toLowerCase() === activeTarget.name.toLowerCase() ? '🟩' : '🟥';
                     return (
                       <div key={idx} style={{ marginBottom: 2 }}>
-                        {continentSquare}{populationSquare}{countrySquare}
+                        {continentSquare}{populationSquare}{areaSquare}{countrySquare}
                       </div>
                     );
                   })}
@@ -579,7 +617,7 @@ function Atlas() {
                   marginTop: 8,
                   fontStyle: "italic",
                 }}>
-                  Continent · Population · Country
+                  Continent · Population · Area · Country
                 </div>
             
                 <button
@@ -889,10 +927,11 @@ function Atlas() {
                 Share Format Guide
               </div>
               <div style={{ fontSize: 13, color: "#e8dfd0", lineHeight: 1.6 }}>
-                <div style={{ marginBottom: 8 }}>Each guess shows 3 squares:</div>
+                <div style={{ marginBottom: 8 }}>Each guess shows 4 squares:</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, marginLeft: 8 }}>
                   <div>🟩🟥 = Continent (correct/incorrect)</div>
                   <div>🟩🟨🟥 = Population (exact/±10M/off)</div>
+                  <div>🟩🟨🟥 = Area (exact/±20%/off)</div>
                   <div>🟩🟥 = Country (correct/incorrect)</div>
                 </div>
               </div>
