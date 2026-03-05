@@ -124,6 +124,7 @@ function Atlas() {
   const [stats, setStats] = useState(loadStats);
   const [practiceMode, setPracticeMode] = useState(false);
   const [practiceCountry, setPracticeCountry] = useState(null);
+  const [practiceContinent, setPracticeContinent] = useState(null);
   const inputRef = useRef(null);
 
   const maxGuesses = 6;
@@ -132,10 +133,13 @@ function Atlas() {
   // Initialize practice country
   useEffect(() => {
     if (practiceMode && !practiceCountry) {
-      const randomIndex = Math.floor(Math.random() * COUNTRIES.length);
-      setPracticeCountry(COUNTRIES[randomIndex]);
+      const pool = practiceContinent
+        ? COUNTRIES.filter(c => c.continent === practiceContinent)
+        : COUNTRIES;
+      const randomIndex = Math.floor(Math.random() * pool.length);
+      setPracticeCountry(pool[randomIndex] || COUNTRIES[0]);
     }
-  }, [practiceMode, practiceCountry]);
+  }, [practiceMode, practiceCountry, practiceContinent]);
 
   // Use practice country or daily country
   const activeTarget = practiceMode ? practiceCountry : target;
@@ -268,22 +272,32 @@ function Atlas() {
     setGameOver(false);
     setWon(false);
     setShowShare(false);
-    setPracticeCountry(null); // Will trigger random selection
+    setPracticeCountry(null); // Will trigger random selection via useEffect
   }
 
-  function startNewPractice() {
+  function startNewPractice(continent) {
+    const activeContinent = continent !== undefined ? continent : practiceContinent;
     setGuesses([]);
     setRevealedClues(1);
     setGameOver(false);
     setWon(false);
     setShowShare(false);
-    const randomIndex = Math.floor(Math.random() * COUNTRIES.length);
-    setPracticeCountry(COUNTRIES[randomIndex]);
+    const pool = activeContinent
+      ? COUNTRIES.filter(c => c.continent === activeContinent)
+      : COUNTRIES;
+    const randomIndex = Math.floor(Math.random() * pool.length);
+    setPracticeCountry(pool[randomIndex] || COUNTRIES[0]);
+  }
+
+  function selectPracticeContinent(continent) {
+    setPracticeContinent(continent);
+    startNewPractice(continent);
   }
 
   function exitPracticeMode() {
     setPracticeMode(false);
     setPracticeCountry(null);
+    setPracticeContinent(null);
     setGuesses([]);
     setRevealedClues(1);
     setGameOver(false);
@@ -293,10 +307,11 @@ function Atlas() {
   }
 
   function getGuessData(guessName) {
-    if (!activeTarget) return { continentMatch: false, data: null, popHint: "unknown", areaHint: "unknown" };
+    if (!activeTarget) return { continentMatch: false, data: null, popHint: "unknown", areaHint: "unknown", regionMatch: false };
     const data = COUNTRY_DATA[guessName];
     const targetData = COUNTRY_DATA[activeTarget.name];
     const continentMatch = data && data.continent === activeTarget.continent;
+    const regionMatch = !!(data && targetData && data.region && targetData.region && data.region === targetData.region);
 
     let popHint = "unknown";
     if (data) {
@@ -312,7 +327,7 @@ function Atlas() {
       else areaHint = "same";
     }
 
-    return { continentMatch, data, popHint, areaHint };
+    return { continentMatch, data, popHint, areaHint, regionMatch };
   }
 
   if (!activeTarget) return null;
@@ -399,6 +414,39 @@ function Atlas() {
         }}>
           {practiceMode ? "Practice Mode · Stats not tracked" : (isToday ? "Daily Challenge" : formatDate(selectedDate))}
         </div>
+
+        {/* Continent filter pills — practice mode only */}
+        {practiceMode && (
+          <div style={{
+            display: "flex", flexWrap: "wrap", gap: 6,
+            justifyContent: "center", marginTop: 10,
+          }}>
+            {[null, "Africa", "Asia", "Europe", "North America", "Oceania", "South America"].map(c => {
+              const isActive = practiceContinent === c;
+              return (
+                <button
+                  key={c ?? "all"}
+                  onClick={() => selectPracticeContinent(c)}
+                  style={{
+                    background: isActive ? "#b8965e" : "rgba(184,150,94,0.12)",
+                    border: `1px solid ${isActive ? "#b8965e" : "rgba(184,150,94,0.35)"}`,
+                    borderRadius: 20,
+                    color: isActive ? "#1a2820" : "#b8965e",
+                    fontSize: 11,
+                    padding: "3px 10px",
+                    cursor: "pointer",
+                    fontFamily: "inherit",
+                    fontWeight: isActive ? 700 : 500,
+                    letterSpacing: "0.04em",
+                    transition: "all 0.15s",
+                  }}
+                >
+                  {c ?? "All"}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div style={{ width: "100%", maxWidth: 680, position: "relative", zIndex: 1 }}>
@@ -458,11 +506,11 @@ function Atlas() {
               {guesses
                 .filter(g => g.toLowerCase() !== activeTarget.name.toLowerCase())
                 .map((g, i) => {
-                  const { continentMatch, data, popHint, areaHint } = getGuessData(g);
+                  const { continentMatch, data, popHint, areaHint, regionMatch } = getGuessData(g);
                   return (
                     <div key={i} style={{
                       display: "grid",
-                      gridTemplateColumns: "1fr auto auto auto",
+                      gridTemplateColumns: "1fr auto auto auto auto",
                       gap: 6, alignItems: "center",
                       background: "rgba(255,255,255,0.05)",
                       border: "1px solid rgba(255,255,255,0.12)",
@@ -478,6 +526,16 @@ function Atlas() {
                       }}>
                         {continentMatch ? "✓ " : "✗ "}
                         {data ? data.continent : "Unknown"}
+                      </div>
+                      <div style={{
+                        fontSize: 12, padding: "3px 10px", borderRadius: 20,
+                        background: regionMatch ? "rgba(127,168,122,0.3)" : "rgba(200,100,100,0.25)",
+                        border: `1px solid ${regionMatch ? "rgba(127,168,122,0.6)" : "rgba(200,100,100,0.5)"}`,
+                        color: regionMatch ? "#a0d098" : "#e89090",
+                        whiteSpace: "nowrap",
+                      }}>
+                        {regionMatch ? "✓ " : "✗ "}
+                        {data?.region || "Unknown"}
                       </div>
                       <div style={{
                         fontSize: 12, padding: "3px 10px", borderRadius: 20,
@@ -539,6 +597,21 @@ function Atlas() {
               {activeTarget.continent} · Pop. {formatPopulation(activeTarget.population)}
               {formatArea(COUNTRY_DATA[activeTarget.name]?.area) && ` · ${formatArea(COUNTRY_DATA[activeTarget.name]?.area)}`}
             </div>
+            <a
+              href={`https://en.wikipedia.org/wiki/${activeTarget.name.replace(/ /g, '_')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: "inline-block",
+                marginTop: 8,
+                fontSize: 13,
+                color: "#b8965e",
+                textDecoration: "none",
+                borderBottom: "1px solid rgba(184,150,94,0.4)",
+              }}
+            >
+              Learn More →
+            </a>
             {won && !practiceMode && (
               <div style={{ fontSize: 13, color: "#b8965e", marginTop: 6 }}>
                 Solved in {guesses.length} {guesses.length === 1 ? "guess" : "guesses"}
