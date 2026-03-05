@@ -328,7 +328,7 @@ function Atlas() {
       display: "flex",
       flexDirection: "column",
       alignItems: "center",
-      padding: "0 16px 60px",
+      padding: "0 16px 20px",
       position: "relative",
       overflow: "hidden",
     }}>
@@ -343,55 +343,59 @@ function Atlas() {
       {/* Header */}
       <div style={{
         width: "100%", maxWidth: 680, textAlign: "center",
-        padding: "14px 0 12px", position: "relative", zIndex: 1,
+        padding: "12px 0 10px", position: "relative", zIndex: 1,
         borderBottom: "1px solid rgba(255,255,255,0.2)",
-        marginBottom: 16,
+        marginBottom: 12,
       }}>
-        {/* Top bar with practice mode and stats */}
+        {/* 3-col grid so ATLAS is always perfectly centered */}
         <div style={{
-          display: "flex", justifyContent: "space-between", alignItems: "center",
-          paddingLeft: 8, paddingRight: 8,
+          display: "grid", gridTemplateColumns: "1fr auto 1fr",
+          alignItems: "center", paddingLeft: 8, paddingRight: 8,
         }}>
-          <button
-            onClick={practiceMode ? exitPracticeMode : startPracticeMode}
-            style={{
-              background: practiceMode ? "#b8965e" : "rgba(184,150,94,0.2)",
-              border: `1px solid ${practiceMode ? "#b8965e" : "rgba(184,150,94,0.5)"}`,
-              borderRadius: 6,
-              color: practiceMode ? "#1a2820" : "#b8965e",
-              fontSize: 12,
-              padding: "5px 10px",
-              cursor: "pointer",
-              fontFamily: "inherit",
-              fontWeight: 600,
-              letterSpacing: "0.05em",
-              transition: "all 0.2s",
-            }}
-          >
-            {practiceMode ? "Exit Practice" : "Practice"}
-          </button>
+          <div>
+            <button
+              onClick={practiceMode ? exitPracticeMode : startPracticeMode}
+              style={{
+                background: practiceMode ? "#b8965e" : "rgba(184,150,94,0.2)",
+                border: `1px solid ${practiceMode ? "#b8965e" : "rgba(184,150,94,0.5)"}`,
+                borderRadius: 6,
+                color: practiceMode ? "#1a2820" : "#b8965e",
+                fontSize: 12,
+                padding: "5px 10px",
+                cursor: "pointer",
+                fontFamily: "inherit",
+                fontWeight: 600,
+                letterSpacing: "0.05em",
+                transition: "all 0.2s",
+              }}
+            >
+              {practiceMode ? "Exit Practice" : "Practice"}
+            </button>
+          </div>
           <h1 style={{
-            margin: 0, fontSize: "clamp(22px, 4vw, 30px)",
+            margin: 0, fontSize: "clamp(20px, 4vw, 28px)",
             fontWeight: 400, letterSpacing: "0.1em",
             color: "#f5f0e8",
             textShadow: "0 0 40px rgba(184,150,94,0.4)",
           }}>
             ATLAS
           </h1>
-          <button
-            onClick={() => setShowStats(true)}
-            style={{
-              background: "none", border: "none", color: "#b8965e",
-              fontSize: 20, cursor: "pointer", padding: 4,
-            }}
-            title="Statistics"
-          >
-            📊
-          </button>
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+            <button
+              onClick={() => setShowStats(true)}
+              style={{
+                background: "none", border: "none", color: "#b8965e",
+                fontSize: 20, cursor: "pointer", padding: 4,
+              }}
+              title="Statistics"
+            >
+              📊
+            </button>
+          </div>
         </div>
         <div style={{
           fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase",
-          color: practiceMode ? "#c8a66e" : "#8a9d82", marginTop: 4,
+          color: practiceMode ? "#c8a66e" : "#8a9d82", marginTop: 3,
         }}>
           {practiceMode ? "Practice Mode · Stats not tracked" : (isToday ? "Daily Challenge" : formatDate(selectedDate))}
         </div>
@@ -401,25 +405,25 @@ function Atlas() {
 
 
         {/* Clues */}
-        <div style={{ marginBottom: 28 }}>
+        <div style={{ marginBottom: 12 }}>
           {cluesVisible.map((clue, i) => (
             <div key={i} style={{
               background: "rgba(255,255,255,0.06)",
               border: "1px solid rgba(255,255,255,0.18)",
               borderLeft: `3px solid ${i === 0 ? "#b8965e" : i < 3 ? "#7fa87a" : "#6a9bc0"}`,
-              borderRadius: 6, padding: "14px 18px",
-              marginBottom: 10,
+              borderRadius: 6, padding: "9px 14px",
+              marginBottom: 6,
               animation: "fadeSlideIn 0.4s ease forwards",
               animationDelay: `${i * 0.05}s`,
               opacity: 0,
             }}>
               <div style={{
-                fontSize: 10, letterSpacing: "0.2em", textTransform: "uppercase",
-                color: "#b8965e", marginBottom: 5, fontFamily: "Georgia, serif",
+                fontSize: 9, letterSpacing: "0.2em", textTransform: "uppercase",
+                color: "#b8965e", marginBottom: 3, fontFamily: "Georgia, serif",
               }}>
                 Clue {i + 1}
               </div>
-              <div style={{ fontSize: 15, lineHeight: 1.6, color: "#e8dfd0" }}>
+              <div style={{ fontSize: 14, lineHeight: 1.5, color: "#e8dfd0" }}>
                 {clue}
               </div>
             </div>
@@ -430,11 +434,11 @@ function Atlas() {
             <div key={`locked-${i}`} style={{
               background: "rgba(255,255,255,0.03)",
               border: "1px solid rgba(255,255,255,0.1)",
-              borderRadius: 6, padding: "14px 18px",
-              marginBottom: 10, display: "flex", alignItems: "center", gap: 10,
+              borderRadius: 6, padding: "8px 14px",
+              marginBottom: 6, display: "flex", alignItems: "center", gap: 10,
             }}>
-              <div style={{ fontSize: 16, opacity: 0.4 }}>🔒</div>
-              <div style={{ fontSize: 13, color: "#708070", fontStyle: "italic" }}>
+              <div style={{ fontSize: 14, opacity: 0.4 }}>🔒</div>
+              <div style={{ fontSize: 12, color: "#708070", fontStyle: "italic" }}>
                 Clue {revealedClues + i + 1} — revealed after next wrong guess
               </div>
             </div>
@@ -443,14 +447,14 @@ function Atlas() {
 
         {/* Wrong guess feedback */}
         {guesses.filter(g => g.toLowerCase() !== activeTarget.name.toLowerCase()).length > 0 && (
-          <div style={{ marginBottom: 24 }}>
+          <div style={{ marginBottom: 12 }}>
             <div style={{
               fontSize: 10, letterSpacing: "0.25em", textTransform: "uppercase",
-              color: "#8a9d82", marginBottom: 12,
+              color: "#8a9d82", marginBottom: 6,
             }}>
               Previous Guesses
             </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
               {guesses
                 .filter(g => g.toLowerCase() !== activeTarget.name.toLowerCase())
                 .map((g, i) => {
@@ -459,10 +463,10 @@ function Atlas() {
                     <div key={i} style={{
                       display: "grid",
                       gridTemplateColumns: "1fr auto auto auto",
-                      gap: 8, alignItems: "center",
+                      gap: 6, alignItems: "center",
                       background: "rgba(255,255,255,0.05)",
                       border: "1px solid rgba(255,255,255,0.12)",
-                      borderRadius: 6, padding: "10px 16px",
+                      borderRadius: 6, padding: "7px 12px",
                     }}>
                       <div style={{ fontSize: 15, color: "#e0d0ba" }}>{g}</div>
                       <div style={{
@@ -512,31 +516,31 @@ function Atlas() {
             textAlign: "center",
             background: won ? "rgba(127,168,122,0.15)" : "rgba(200,100,100,0.15)",
             border: `1px solid ${won ? "rgba(127,168,122,0.4)" : "rgba(200,100,100,0.4)"}`,
-            borderRadius: 10, padding: "28px 24px", marginBottom: 24,
+            borderRadius: 10, padding: "14px 20px", marginBottom: 12,
             animation: "fadeSlideIn 0.5s ease forwards",
           }}>
-            <div style={{ fontSize: 36, marginBottom: 8 }}>
+            <div style={{ fontSize: 24, marginBottom: 4 }}>
               {won ? "🌍" : "🗺️"}
             </div>
             <div style={{
-              fontSize: won ? 24 : 18,
+              fontSize: won ? 20 : 16,
               color: won ? "#a0d098" : "#e89090",
               fontWeight: won ? 600 : 400,
-              marginBottom: 8,
+              marginBottom: 4,
             }}>
               {won
                 ? `${guesses.length === 1 ? "Perfect!" : guesses.length <= 2 ? "Brilliant!" : guesses.length <= 4 ? "Well done!" : "Got it!"}`
                 : "Better luck next time"}
             </div>
-            <div style={{ fontSize: 28, letterSpacing: "0.05em", color: "#f5f0e8", marginBottom: 6 }}>
+            <div style={{ fontSize: 22, letterSpacing: "0.05em", color: "#f5f0e8", marginBottom: 4 }}>
               {activeTarget.name}
             </div>
-            <div style={{ fontSize: 13, color: "#b0c4a8" }}>
+            <div style={{ fontSize: 12, color: "#b0c4a8" }}>
               {activeTarget.continent} · Pop. {formatPopulation(activeTarget.population)}
               {formatArea(COUNTRY_DATA[activeTarget.name]?.area) && ` · ${formatArea(COUNTRY_DATA[activeTarget.name]?.area)}`}
             </div>
             {won && !practiceMode && (
-              <div style={{ fontSize: 14, color: "#b8965e", marginTop: 12 }}>
+              <div style={{ fontSize: 13, color: "#b8965e", marginTop: 6 }}>
                 Solved in {guesses.length} {guesses.length === 1 ? "guess" : "guesses"}
               </div>
             )}
@@ -545,20 +549,20 @@ function Atlas() {
             {!practiceMode && (
               <>
                 <div style={{
-                  marginTop: 16,
+                  marginTop: 10,
                   background: "rgba(0,0,0,0.2)",
                   borderRadius: 6,
-                  padding: 12,
-                  fontSize: 14,
+                  padding: 10,
+                  fontSize: 13,
                   fontFamily: "monospace",
                   color: "#e8dfd0",
                   textAlign: "left",
                   border: "1px solid rgba(255,255,255,0.1)",
                 }}>
-                  <div style={{ marginBottom: 4, fontSize: 13 }}>
+                  <div style={{ marginBottom: 2, fontSize: 12 }}>
                     ATLAS #{gameId % 1000}
                   </div>
-                  <div style={{ marginBottom: 8, fontSize: 13 }}>
+                  <div style={{ marginBottom: 6, fontSize: 12 }}>
                     {won ? guesses.length : 'X'}/6
                   </div>
                   {guesses.map((guessName, idx) => {
@@ -592,7 +596,7 @@ function Atlas() {
                 <button
                   onClick={handleShare}
                   style={{
-                    marginTop: 16,
+                    marginTop: 10,
                     background: "#b8965e",
                     border: "none",
                     borderRadius: 6,
