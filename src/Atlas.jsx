@@ -229,6 +229,7 @@ function Atlas() {
       setWon(true);
       setGameOver(true);
       setShowShare(true);
+      setRevealedClues(activeTarget.clues.length);
       return;
     }
 
@@ -342,14 +343,14 @@ function Atlas() {
       {/* Header */}
       <div style={{
         width: "100%", maxWidth: 680, textAlign: "center",
-        padding: "32px 0 20px", position: "relative", zIndex: 1,
+        padding: "14px 0 12px", position: "relative", zIndex: 1,
         borderBottom: "1px solid rgba(255,255,255,0.2)",
-        marginBottom: 28,
+        marginBottom: 16,
       }}>
         {/* Top bar with practice mode and stats */}
         <div style={{
           display: "flex", justifyContent: "space-between", alignItems: "center",
-          marginBottom: 16, paddingLeft: 8, paddingRight: 8,
+          paddingLeft: 8, paddingRight: 8,
         }}>
           <button
             onClick={practiceMode ? exitPracticeMode : startPracticeMode}
@@ -358,8 +359,8 @@ function Atlas() {
               border: `1px solid ${practiceMode ? "#b8965e" : "rgba(184,150,94,0.5)"}`,
               borderRadius: 6,
               color: practiceMode ? "#1a2820" : "#b8965e",
-              fontSize: 13,
-              padding: "6px 12px",
+              fontSize: 12,
+              padding: "5px 10px",
               cursor: "pointer",
               fontFamily: "inherit",
               fontWeight: 600,
@@ -369,67 +370,35 @@ function Atlas() {
           >
             {practiceMode ? "Exit Practice" : "Practice"}
           </button>
-          <div style={{
-            fontSize: 11, letterSpacing: "0.2em", textTransform: "uppercase",
-            color: practiceMode ? "#c8a66e" : "#8a9d82",
+          <h1 style={{
+            margin: 0, fontSize: "clamp(22px, 4vw, 30px)",
+            fontWeight: 400, letterSpacing: "0.1em",
+            color: "#f5f0e8",
+            textShadow: "0 0 40px rgba(184,150,94,0.4)",
           }}>
-            {practiceMode ? "Practice Mode" : (isToday ? "Today" : formatDate(selectedDate))}
-          </div>
+            ATLAS
+          </h1>
           <button
             onClick={() => setShowStats(true)}
             style={{
               background: "none", border: "none", color: "#b8965e",
-              fontSize: 24, cursor: "pointer", padding: 4,
+              fontSize: 20, cursor: "pointer", padding: 4,
             }}
             title="Statistics"
           >
             📊
           </button>
         </div>
-        
         <div style={{
-          fontSize: 11, letterSpacing: "0.3em", textTransform: "uppercase",
-          color: "#b8965e", marginBottom: 6, fontFamily: "Georgia, serif",
+          fontSize: 10, letterSpacing: "0.15em", textTransform: "uppercase",
+          color: practiceMode ? "#c8a66e" : "#8a9d82", marginTop: 4,
         }}>
-          Daily Challenge
-        </div>
-        <h1 style={{
-          margin: 0, fontSize: "clamp(36px, 6vw, 54px)",
-          fontWeight: 400, letterSpacing: "0.04em",
-          color: "#f5f0e8",
-          textShadow: "0 0 50px rgba(184,150,94,0.4)",
-        }}>
-          ATLAS
-        </h1>
-        <div style={{
-          fontSize: 13, color: "#b0c4a8", marginTop: 6,
-          letterSpacing: "0.05em",
-        }}>
-          Identify the country from clues
+          {practiceMode ? "Practice Mode · Stats not tracked" : (isToday ? "Daily Challenge" : formatDate(selectedDate))}
         </div>
       </div>
 
       <div style={{ width: "100%", maxWidth: 680, position: "relative", zIndex: 1 }}>
 
-        {/* Practice mode banner */}
-        {practiceMode && (
-          <div style={{
-            background: "rgba(184,150,94,0.15)",
-            border: "1px solid rgba(184,150,94,0.3)",
-            borderRadius: 6,
-            padding: "12px 16px",
-            marginBottom: 20,
-            textAlign: "center",
-          }}>
-            <div style={{
-              fontSize: 13,
-              color: "#c8a66e",
-              letterSpacing: "0.05em",
-            }}>
-              🎯 Practice Mode · Stats not tracked
-            </div>
-          </div>
-        )}
 
         {/* Clues */}
         <div style={{ marginBottom: 28 }}>
